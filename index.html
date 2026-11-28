@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Attendance</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      text-align: center;
+      margin: 20px;
+      background: linear-gradient(135deg, #f0f4ff, #e6ecff);
+      color: #333;
+    }
+    .logo {
+      width: 260px;
+      height: auto;
+      margin-top: 10px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+    }
+    h2 {
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+    h4 {
+      color: #34495e;
+      margin-top: 16px;
+      margin-bottom: 8px;
+    }
+    label {
+      font-weight: bold;
+      color: #555;
+      display: block;
+      margin-top: 10px;
+    }
+    select, button {
+      padding: 12px;
+      margin: 8px auto;
+      width: 90%;
+      max-width: 300px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      box-shadow: 0px 2px 4px rgba(0,0,0,0.1);
+      transition: 0.3s;
+      display: block;
+    }
+    select:focus, button:hover {
+      border-color: #4a90e2;
+      box-shadow: 0px 4px 8px rgba(74,144,226,0.3);
+      outline: none;
+    }
+    button {
+      background: #4a90e2;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button:nth-of-type(2) {
+      background: #e74c3c;
+    }
+    button:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    video, canvas, img.preview {
+      width: 100%;
+      max-width: 320px;
+      border: 3px solid #ddd;
+      border-radius: 12px;
+      margin: 15px auto;
+      display: none;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.15);
+    }
+    #msg, #clockinDate, #clockoutDate {
+      font-weight: bold;
+      margin-top: 10px;
+      font-size: 16px;
+      color: #2c3e50;
+    }
+    @media (max-width: 600px) {
+      select, button { font-size: 14px; padding: 10px; }
+      video, canvas, img.preview { max-width: 260px; }
+      .logo { width: 200px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- इथे तुझा पूर्ण Base64 लोगो कोड टाक किंवा GitHub वर logo.png अपलोड करून src="./logo.png" ठेव -->
+  <img class="logo" src="YOUR_FULL_BASE64_IMAGE_STRING" alt="Company Logo" />
+
+  <h2>Employee Attendance</h2>
+  <label for="employeeSelect">Select Employee:</label>
+  <select id="employeeSelect"></select>
+
+  <button id="loginBtn" onclick="markAttendance('LOGIN')">Clock In (Login)</button>
+  <button id="logoutBtn" onclick="markAttendance('LOGOUT')">Clock Out (Logout)</button>
+
+  <video id="video" autoplay muted playsinline></video>
+  <canvas id="canvas"></canvas>
+  <img id="photoPreview" class="preview" alt="Captured Photo" />
+
+  <div id="msg">✅ तयार! नाव निवडून Clock In किंवा Clock Out दाबा.</div>
+  <div id="clockinDate"></div>
+  <div id="clockoutDate"></div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvCx3i4MtWmSBI078ETwFZQ-MaeKfOACRtjjhcSAJ9BCpz9Y4o2lnHXqzsYrB9SoM/exec";
+
+    // १८ कर्मचाऱ्यांची यादी (इथे खरी नावे टाक)
+    const EMPLOYEES = [
+      { empId: "EMP001", empName: "Sayali Wayal", imagePath: "./faces/EMP001.jpg" },
+      { empId: "EMP002", empName: "Employee 2", imagePath: "./faces/EMP002.jpg" },
+      { empId: "EMP003", empName: "Employee 3", imagePath: "./faces/EMP003.jpg" },
+      { empId: "EMP004", empName: "Employee 4", imagePath: "./faces/EMP004.jpg" },
+      { empId: "EMP005", empName: "Employee 5", imagePath: "./faces/EMP005.jpg" },
+      { empId: "EMP006", empName: "Employee 6", imagePath: "./faces/EMP006.jpg" },
+      { empId: "EMP007", empName: "Employee 7", imagePath: "./faces/EMP007.jpg" },
+      { empId: "EMP008", empName: "Employee 8", imagePath: "./faces/EMP008.jpg" },
+      { empId: "EMP009", empName: "Employee 9", imagePath: "./faces/EMP009.jpg" },
+      { empId: "EMP010", empName: "Employee 10", imagePath: "./faces/EMP010.jpg" },
+      { empId: "EMP011", empName: "Employee 11", imagePath: "./faces/EMP011.jpg" },
+      { empId: "EMP012", empName: "Employee 12", imagePath: "./faces/EMP012.jpg" },
+      { empId: "EMP013", empName: "Employee 13", imagePath: "./faces/EMP013.jpg" },
+      { empId: "EMP014", empName: "Employee 14", imagePath: "./faces/EMP014.jpg" },
+      { empId: "EMP015", empName: "Employee 15", imagePath: "./faces/EMP015.jpg" },
+      { empId: "EMP016", empName: "Employee 16", imagePath: "./faces/EMP016.jpg" },
+      { empId: "EMP017", empName: "Employee 17", imagePath: "./faces/EMP017.jpg" },
+      { empId: "EMP018", empName: "Employee 18", imagePath: "./faces/EMP018.jpg" }
+    ];
+
+    const employeeSelect = document.getElementById("employeeSelect");
+    const msgBox = document.getElementById("msg");
+    const clockinDateBox = document.getElementById("clockinDate");
+    const clockoutDateBox = document.getElementById("clockoutDate");
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const photoPreview = document.getElementById("photoPreview");
+    const loginBtn = document.getElementById("loginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    let isBusy = false;
+
+    EMPLOYEES.forEach((emp, index) => {
+      const opt = document.createElement("option");
+      opt.value = index;
+      opt.textContent = `${emp.empId} - ${emp.empName}`;
+      employeeSelect.appendChild(opt);
+    });
+
+    function getLocation() {
+      return new Promise((resolve) => {
+        if (!navigator.geolocation) return resolve({ latitude: null, longitude: null });
+        navigator.geolocation.getCurrentPosition(
+          (pos) => resolve({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+          () => resolve({ latitude: null, longitude: null }),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    }
+
+    async function markAttendance(action) {
+      if (isBusy) return;
+      isBusy = true;
+      loginBtn.disabled = true;
+      logoutBtn.disabled = true;
+      photoPreview.style.display = "none";
+
+      const selectedEmp = EMPLOYEES[employeeSelect.value];
+      let stream = null;
+
+      try {
+        msgBox.innerHTML = "📷 कॅमेरा सुरू होत आहे... कृपया कॅमेऱ्यासमोर पहा.";
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        video.srcObject = stream;
+        video.style.display = "block";
+
+        await new Promise((r) => setTimeout(r, 1500));
+
+        canvas.width = video.videoWidth || 320;
+        canvas.height = video.videoHeight || 240;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        const photoBase64 = canvas.toDataURL("image/jpeg", 0.6);
+        photoPreview.src = photoBase64;
+        photoPreview.style.display = "block";
+
+        stream.getTracks().forEach((t) => t.stop());
+        video.style.display = "none";
+
+        msgBox.innerHTML = `📍 ${selectedEmp.empName} (${selectedEmp.empId}) — डेटा Google Sheet मध्ये सेव्ह करत आहे...`;
+
+        const loc = await getLocation();
+        const nowStr = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: action,
+            empId: selectedEmp.empId,
+            empName: selectedEmp.empName,
+            latitude: loc.latitude,
+            longitude: loc.longitude,
+            photo: photoBase64
+          })
+        });
+
+        msgBox.innerHTML = `🎉 ${selectedEmp.empName} — ${action} यशस्वी!<br>Location: ${
+          loc.latitude ? loc.latitude.toFixed(5) + ", " + loc.longitude.toFixed(5) : "Location Blocked/Unavailable"
+        }`;
+
+        if (action === "LOGIN") {
+          clockinDateBox.innerHTML = `Clock In Time: ${nowStr}`;
+        } else {
+          clockoutDateBox.innerHTML = `Clock Out Time: ${nowStr}`;
+        }
+      } catch (err) {
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+        video.style.display = "none";
+        msgBox.innerHTML = "❌ एरर: " + err.message;
+      } finally {
+        loginBtn.disabled = false;
+        logoutBtn.disabled = false;
+        isBusy = false;
+      }
+    }
+  </script>
+</body>
+</html>
