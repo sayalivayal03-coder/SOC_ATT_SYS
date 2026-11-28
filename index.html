@@ -1,148 +1,202 @@
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Smart Face Attendance - SOC</title>
+  <base target="_top">
+  <title>Employee Attendance System</title>
   <style>
     body {
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       text-align: center;
       margin: 20px;
-      background: linear-gradient(135deg, #0b1d48, #002060);
-      color: #f8fafc;
+      background: linear-gradient(135deg, #f0f4ff, #e6ecff);
+      color: #333;
       min-height: 100vh;
     }
-    .card {
-      background: #0f2557;
-      max-width: 420px;
-      margin: 20px auto;
-      padding: 24px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+    .logo {
+      width: 260px;
+      height: auto;
+      margin-top: 10px;
+      margin-bottom: 5px;
     }
     h2 {
-      color: #38bdf8;
-      margin-top: 0;
-      margin-bottom: 12px;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+    h4 {
+      color: #34495e;
+      margin-top: 18px;
+      margin-bottom: 8px;
     }
     label {
       font-weight: bold;
-      color: #e2e8f0;
+      color: #555;
       display: block;
-      margin-top: 12px;
-      margin-bottom: 6px;
-    }
-    select, button {
-      padding: 12px;
-      margin: 8px auto;
-      width: 100%;
-      border-radius: 10px;
-      font-size: 16px;
-      transition: 0.25s;
-      display: block;
-      box-sizing: border-box;
+      margin-bottom: 5px;
     }
     select {
-      border: 1px solid #475569;
-      background: #091533;
-      color: #ffffff;
+      padding: 12px;
+      margin: 8px auto;
+      width: 90%;
+      max-width: 300px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 16px;
+      background: #ffffff;
+      box-shadow: 0px 2px 4px rgba(0,0,0,0.1);
+      transition: 0.3s;
     }
-    select:focus, button:hover {
-      border-color: #38bdf8;
+    select:focus {
+      border-color: #4a90e2;
+      box-shadow: 0px 4px 8px rgba(74,144,226,0.3);
       outline: none;
     }
-    button {
-      border: none;
-      background: #16a34a;
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    button:nth-of-type(2) {
-      background: #dc2626;
-    }
-    button:disabled {
-      background: #475569;
-      cursor: not-allowed;
-      opacity: 0.7;
-    }
-    button:active {
-      transform: scale(0.98);
-    }
-    video, canvas, img.preview {
+    video, canvas {
       width: 100%;
       max-width: 320px;
-      border: 3px solid #38bdf8;
+      border: 3px solid #ddd;
       border-radius: 12px;
-      margin: 14px auto;
-      display: none;
+      margin: 12px auto;
+      display: block;
       background: #000;
+      box-shadow: 0px 4px 8px rgba(0,0,0,0.15);
+    }
+    canvas {
+      display: none;
+    }
+    .btn-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 18px auto;
+      max-width: 620px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 12px 20px;
+      width: 90%;
+      max-width: 280px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0px 2px 4px rgba(0,0,0,0.15);
+      transition: 0.3s;
+    }
+    #clockInBtn {
+      background: #0084ff;
+    }
+    #clockInBtn:hover:not(:disabled) {
+      background: #006fd6;
+    }
+    #clockOutBtn {
+      background: #f43f26;
+    }
+    #clockOutBtn:hover:not(:disabled) {
+      background: #d93018;
+    }
+    button:disabled {
+      background: #95a5a6;
+      cursor: not-allowed;
+    }
+    button:active {
+      transform: scale(0.97);
     }
     #msg, #clockinDate, #clockoutDate {
       font-weight: bold;
       margin-top: 10px;
-      font-size: 15px;
-      color: #f1f5f9;
-      line-height: 1.5;
+      font-size: 16px;
+      color: #2c3e50;
+    }
+    @media (max-width: 600px) {
+      select, button { font-size: 14px; padding: 10px; }
+      video, canvas { max-width: 260px; }
+      .logo { width: 210px; }
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>Employee Attendance</h2>
 
-    <label for="employeeSelect">Select Employee:</label>
-    <select id="employeeSelect"></select>
+  <!-- इथे तुझा पूर्ण Base64 लोगो कोड पेस्ट कर किंवा GitHub वर logo.png अपलोड करून src="./logo.png" ठेव -->
+  <img class="logo" src="LOGO_BASE64_HERE" alt="Shree Om Construction Logo" />
 
-    <button id="loginBtn" onclick="markAttendance('LOGIN')">Clock In (Login)</button>
-    <button id="logoutBtn" onclick="markAttendance('LOGOUT')">Clock Out (Logout)</button>
+  <h2>Employee Attendance</h2>
 
-    <video id="video" autoplay muted playsinline></video>
-    <canvas id="canvas"></canvas>
-    <img id="photoPreview" class="preview" alt="Captured Photo" />
+  <label for="employeeSelect">Select User:</label>
+  <select id="employeeSelect">
+    <option value="">-- Select Username --</option>
+  </select>
 
-    <div id="msg">✅ तयार! नाव निवडून Clock In किंवा Clock Out दाबा.</div>
-    <div id="clockinDate"></div>
-    <div id="clockoutDate"></div>
+  <h4>Camera Verification</h4>
+  <video id="video" autoplay muted playsinline></video>
+  <canvas id="canvas"></canvas>
+
+  <div class="btn-row">
+    <button id="clockInBtn" onclick="submitAttendance('LOGIN')">Clock In</button>
+    <button id="clockOutBtn" onclick="submitAttendance('LOGOUT')">Clock Out</button>
   </div>
+
+  <div id="msg"></div>
+  <div id="clockinDate"></div>
+  <div id="clockoutDate"></div>
 
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvCx3i4MtWmSBI078ETwFZQ-MaeKfOACRtjjhcSAJ9BCpz9Y4o2lnHXqzsYrB9SoM/exec";
 
-    // सध्या SOC_ATT_SYS रिपॉझिटरीमध्ये असलेल्या कर्मचाऱ्यांची यादी
-    // उरलेले कर्मचारी अपलोड केल्यावर खाली याच फॉरमॅटमध्ये जोडता येतील
+    // १८ कर्मचाऱ्यांची यादी (तुझ्या शीटमध्ये सेव्ह होण्यासाठी खरी नावे इथे लिही)
     const EMPLOYEES = [
-      { empId: "EMP001", empName: "Bhagyashri Velhal", imagePath: "./Bhagyashri Velhal (1).jpeg" },
-      { empId: "EMP002", empName: "Bhumika Surve", imagePath: "./Bhumika Surve.jpeg" },
-      { empId: "EMP003", empName: "Pranav Adagale", imagePath: "./Pranav Adagale (2).jpeg" },
-      { empId: "EMP004", empName: "Purushottam Musmade", imagePath: "./Purushottam Musmade_1795752843002.png" },
-      { empId: "EMP005", empName: "Sayali Wayal", imagePath: "./Sayali Wayal_1791432419134.png" },
-      { empId: "EMP006", empName: "Sayyed Faiyaz", imagePath: "./Sayyed Faiyaz.jpeg" },
-      { empId: "EMP007", empName: "Snehal Vanage", imagePath: "./Snehal Vanage_1792642387806.png" },
-      { empId: "EMP008", empName: "Toufik Sayyad", imagePath: "./Toufik Sayyad (1).jpeg" },
-      { empId: "EMP009", empName: "Vikas Hiranwale", imagePath: "./Vikas Hiranwale (1).jpeg" }
+      { empId: "EMP001", empName: "Bhagyashri Velhal" },
+      { empId: "EMP002", empName: "Bhumika Surve" },
+      { empId: "EMP003", empName: "Pranav Adagale" },
+      { empId: "EMP004", empName: "Purushottam Musmade" },
+      { empId: "EMP005", empName: "Sayali Wayal" },
+      { empId: "EMP006", empName: "Sayyed Faiyaz" },
+      { empId: "EMP007", empName: "Shahidafridi Pinitod" },
+      { empId: "EMP008", empName: "Snehal Vanage" },
+      { empId: "EMP009", empName: "Toufik Sayyad" },
+      { empId: "EMP010", empName: "Vikas Hiranwale" },
+      { empId: "EMP011", empName: "Employee 11" },
+      { empId: "EMP012", empName: "Employee 12" },
+      { empId: "EMP013", empName: "Employee 13" },
+      { empId: "EMP014", empName: "Employee 14" },
+      { empId: "EMP015", empName: "Employee 15" },
+      { empId: "EMP016", empName: "Employee 16" },
+      { empId: "EMP017", empName: "Employee 17" },
+      { empId: "EMP018", empName: "Employee 18" }
     ];
 
     const employeeSelect = document.getElementById("employeeSelect");
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
     const msgBox = document.getElementById("msg");
     const clockinDateBox = document.getElementById("clockinDate");
     const clockoutDateBox = document.getElementById("clockoutDate");
-    const video = document.getElementById("video");
-    const canvas = document.getElementById("canvas");
-    const photoPreview = document.getElementById("photoPreview");
-    const loginBtn = document.getElementById("loginBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
+    const clockInBtn = document.getElementById("clockInBtn");
+    const clockOutBtn = document.getElementById("clockOutBtn");
 
     let isBusy = false;
 
+    // ड्रॉपडाउनमध्ये नावे भरणे
     EMPLOYEES.forEach((emp, index) => {
       const opt = document.createElement("option");
       opt.value = index;
-      opt.textContent = `${emp.empId} - ${emp.empName}`;
+      opt.textContent = emp.empName;
       employeeSelect.appendChild(opt);
     });
+
+    // पेज उघडताच थेट कॅमेरा सुरू करणे (Camera Verification साठी)
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        video.srcObject = stream;
+      } catch (err) {
+        msgBox.innerHTML = "⚠️ कॅमेरा परवानगी द्या: " + err.message;
+      }
+    }
+    window.addEventListener("load", startCamera);
 
     function getLocation() {
       return new Promise((resolve) => {
@@ -155,23 +209,22 @@
       });
     }
 
-    async function markAttendance(action) {
+    async function submitAttendance(action) {
       if (isBusy) return;
+
+      if (employeeSelect.value === "") {
+        alert("कृपया आधी तुमचे नाव निवडा!");
+        return;
+      }
+
       isBusy = true;
-      loginBtn.disabled = true;
-      logoutBtn.disabled = true;
-      photoPreview.style.display = "none";
+      clockInBtn.disabled = true;
+      clockOutBtn.disabled = true;
 
       const selectedEmp = EMPLOYEES[employeeSelect.value];
-      let stream = null;
 
       try {
-        msgBox.innerHTML = "📷 कॅमेरा सुरू होत आहे... कृपया कॅमेऱ्यासमोर पहा.";
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
-        video.srcObject = stream;
-        video.style.display = "block";
-
-        await new Promise((r) => setTimeout(r, 1500));
+        msgBox.innerHTML = "⏳ फोटो आणि लोकेशन घेत आहे... कृपया थांबा.";
 
         canvas.width = video.videoWidth || 320;
         canvas.height = video.videoHeight || 240;
@@ -179,14 +232,6 @@
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
         const photoBase64 = canvas.toDataURL("image/jpeg", 0.6);
-        photoPreview.src = photoBase64;
-        photoPreview.style.display = "block";
-
-        stream.getTracks().forEach((t) => t.stop());
-        video.style.display = "none";
-
-        msgBox.innerHTML = `📍 ${selectedEmp.empName} (${selectedEmp.empId}) — डेटा Google Sheet मध्ये सेव्ह करत आहे...`;
-
         const loc = await getLocation();
         const nowStr = new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
 
@@ -204,22 +249,18 @@
           })
         });
 
-        msgBox.innerHTML = `🎉 ${selectedEmp.empName} — ${action} यशस्वी!<br>Location: ${
-          loc.latitude ? loc.latitude.toFixed(5) + ", " + loc.longitude.toFixed(5) : "Location Blocked/Unavailable"
-        }`;
-
         if (action === "LOGIN") {
-          clockinDateBox.innerHTML = `Clock In Time: ${nowStr}`;
+          msgBox.innerHTML = `✅ ${selectedEmp.empName} — Clock In यशस्वी!`;
+          clockinDateBox.innerHTML = `Clock In: ${nowStr}`;
         } else {
-          clockoutDateBox.innerHTML = `Clock Out Time: ${nowStr}`;
+          msgBox.innerHTML = `✅ ${selectedEmp.empName} — Clock Out यशस्वी!`;
+          clockoutDateBox.innerHTML = `Clock Out: ${nowStr}`;
         }
       } catch (err) {
-        if (stream) stream.getTracks().forEach((t) => t.stop());
-        video.style.display = "none";
         msgBox.innerHTML = "❌ एरर: " + err.message;
       } finally {
-        loginBtn.disabled = false;
-        logoutBtn.disabled = false;
+        clockInBtn.disabled = false;
+        clockOutBtn.disabled = false;
         isBusy = false;
       }
     }
